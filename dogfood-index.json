@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "prepared_at": "2026-12-12T21:39:34Z",
+  "line": {
+    "repo": "nsiccha/KernelAbstractions.jl",
+    "ref": "dogfood",
+    "sha": "0144ce11ded7e530dc06a3f08b37f075fadd6b11"
+  },
+  "upstream": {
+    "repo": "JuliaGPU/KernelAbstractions.jl",
+    "ref": "main",
+    "sha": "18e02d2fbd9bd3551b18922cd465f479807f6cee"
+  },
+  "problems": [
+    {
+      "id": "spirv-2026",
+      "title": "Resolve SPIRV_Tools_jll 2026.4",
+      "summary": "The existing compatibility range ends with the 2025 series. The new bound admits 2026.4 while preserving earlier choices.",
+      "role": "fix",
+      "upstream_refs": [
+        {
+          "url": "https://github.com/JuliaGPU/KernelAbstractions.jl/pull/968",
+          "relation": "related"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "originals": [
+          "a518fb23cc4fc5a0d51969a0e76a1514abfb0fad"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "a518fb23cc4fc5a0d51969a0e76a1514abfb0fad",
+          "tests": [
+            "Pkg.precompile with strict=true",
+            "Load KernelAbstractions",
+            "Compare package tree with Manifest"
+          ],
+          "result": "passed",
+          "detail": "KernelAbstractions 0.10.9 loaded from the exact pinned tree on Linux x86_64. This check allows cache reuse. Tested with a patched Julia 1.10.12 build.",
+          "julia": "1.10.12"
+        },
+        {
+          "base": "0144ce11ded7e530dc06a3f08b37f075fadd6b11",
+          "tests": [
+            "Strict precompile with SPIRV_Tools_jll 2026.4",
+            "Run a CPU kernel"
+          ],
+          "result": "passed",
+          "detail": "Indexed writes produced the expected ten values. No GPU backend was run. Tested with a patched Julia 1.10.12 build.",
+          "julia": "1.10.12"
+        }
+      ]
+    }
+  ]
+}
