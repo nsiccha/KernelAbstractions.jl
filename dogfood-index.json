@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "prepared_at": "2026-12-12T21:39:34Z",
+  "prepared_at": "2026-12-19T21:36:46Z",
   "line": {
     "repo": "nsiccha/KernelAbstractions.jl",
     "ref": "dogfood",
-    "sha": "0144ce11ded7e530dc06a3f08b37f075fadd6b11"
+    "sha": "cd5937d1b6aee49b94012aeac55c308ae3e16413"
   },
   "upstream": {
     "repo": "JuliaGPU/KernelAbstractions.jl",
     "ref": "main",
-    "sha": "18e02d2fbd9bd3551b18922cd465f479807f6cee"
+    "sha": "1a27f98e9a4a1f2b9e1da0a550b17ab6a53ecf02"
   },
   "problems": [
     {
@@ -45,7 +45,7 @@
           "julia": "1.10.12"
         },
         {
-          "base": "0144ce11ded7e530dc06a3f08b37f075fadd6b11",
+          "base": "cd5937d1b6aee49b94012aeac55c308ae3e16413",
           "tests": [
             "Strict precompile with SPIRV_Tools_jll 2026.4",
             "Run a CPU kernel"
