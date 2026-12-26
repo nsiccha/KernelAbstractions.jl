@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "prepared_at": "2026-12-19T21:36:46Z",
+  "prepared_at": "2026-12-26T19:19:45Z",
   "line": {
     "repo": "nsiccha/KernelAbstractions.jl",
     "ref": "dogfood",
-    "sha": "cd5937d1b6aee49b94012aeac55c308ae3e16413"
+    "sha": "7cce00db618af1e6f7460c5f1f9b48337f2eb1b9"
   },
   "upstream": {
     "repo": "JuliaGPU/KernelAbstractions.jl",
     "ref": "main",
-    "sha": "1a27f98e9a4a1f2b9e1da0a550b17ab6a53ecf02"
+    "sha": "3e05cf0703aa641e68c85efe0a40fbe8807765c4"
   },
   "problems": [
     {
@@ -53,6 +53,15 @@
           "result": "passed",
           "detail": "Indexed writes produced the expected ten values. No GPU backend was run. Tested with a patched Julia 1.10.12 build.",
           "julia": "1.10.12"
+        },
+        {
+          "base": "7cce00db618af1e6f7460c5f1f9b48337f2eb1b9",
+          "tests": [
+            "Resolve and load with SPIRV_Tools_jll 2026.4",
+            "CPU kernel with an explicit subgroup size"
+          ],
+          "result": "passed",
+          "detail": "The CPU kernel wrote all ten expected values. No GPU backend was run."
         }
       ]
     }
