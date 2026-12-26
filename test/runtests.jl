@@ -378,7 +378,7 @@ end
 
 include("bfloat16.jl")
 
-# the sub-group width kernels are compiled for is the one `KI.sub_group_size` reports
+# kernels without a requested sub-group width are compiled for the preferred one
 # (PoCL folds `get_max_sub_group_size` to that constant itself, see pocl/pocl#2375)
 function max_sub_group_size_kernel(out)
     out[1] = KernelAbstractions.KernelInterface.get_max_sub_group_size()
@@ -1437,6 +1437,34 @@ end
     end
 end
 
+# `Memory` belongs to the POCL back-end too, so kernels take it like an `Array`
+@kernel function add_one_memory!(B, @Const(A))
+    i = @index(Global)
+    @inbounds B[i] = coalesce(A[i], 0) + 1
+end
+# VERSION >= v"1.11"
+@static if isdefined(Core, :Memory)
+    @testset "POCL Memory arguments" begin
+        A = Memory{Int32}(undef, 5)
+        A .= 1:5
+        B = Memory{Float32}(undef, 5)
+        add_one_memory!(POCLBackend())(B, A; ndrange = 5)
+        synchronize(POCLBackend())
+        @test B == 2:6
+
+        C = zeros(Int32, 3)
+        add_one_memory!(POCLBackend())(C, view(A, 2:4); ndrange = 3)
+        synchronize(POCLBackend())
+        @test C == 3:5
+
+        U = Memory{Union{Missing, Int32}}(undef, 4)
+        U .= [1, missing, 3, missing]
+        add_one_memory!(POCLBackend())(C, U; ndrange = 3)
+        synchronize(POCLBackend())
+        @test C == [2, 1, 4]
+    end
+end
+
 # a struct with a union field is not isbits, but is stored inline with its own selector
 struct UnionField
     x::Union{Int, Float32}
@@ -1924,6 +1952,42 @@ KI.max_work_group_size(::Union{StaticBackend, KI.Kernel{StaticBackend}}) = 1024
 KI.max_work_group_dims(::StaticBackend) = (1024, 1024, 64)
 KI.max_num_groups(::StaticBackend) = (2^31 - 1, 65535, 65535)
 KI.launch_configuration(::KI.Kernel{StaticBackend}; kwargs...) = (; workgroupsize = 256)
+@testset "Kernels in a local scope" begin
+    # every method of the kernel has to be launchable, with and without keywords
+    @kernel function local_kernel!(A)
+        @inbounds A[@index(Global)] = 1
+    end
+    @kernel function local_kernel!(A, x)
+        @inbounds A[@index(Global)] = x
+    end
+    A = zeros(Int, 4)
+    local_kernel!(CPU())(A; ndrange = length(A))
+    synchronize(CPU())
+    @test all(==(1), A)
+    W = first(KernelInterface.sub_group_sizes(CPU()))
+    local_kernel!(CPU(), 2; sub_group_size = W)(A, 2; ndrange = length(A))
+    synchronize(CPU())
+    @test all(==(2), A)
+end
+
+# bindings of the caller that the code `@kernel` generates could pick up
+module ShadowedBindings
+    using KernelAbstractions
+    const Any = Int
+    const Vararg = Int
+    const Integer = Int
+    @kernel function set_one!(A)
+        @inbounds A[@index(Global)] = 1
+    end
+end
+
+@testset "Kernels in a module that shadows Base's types" begin
+    A = zeros(Int, 4)
+    ShadowedBindings.set_one!(CPU(), 2, (4,))(A)
+    synchronize(CPU())
+    @test all(==(1), A)
+end
+
 @testset "Kernel type is inferred" begin
     KA = KernelAbstractions
     kernel = mapped_indices!(StaticBackend())
